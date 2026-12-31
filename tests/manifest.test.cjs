@@ -67,6 +67,6 @@ test('update manifest matches version, owner, install bounds and packaged hash',
   assert.equal(update.version,manifest.version);
   assert.equal(update.update_link,`${manifest.homepage_url}/releases/download/v${manifest.version}/hover-focus-${manifest.version}.xpi?download=1`);
   assert.equal(update.applications.zotero.strict_max_version,manifest.applications.zotero.strict_max_version);
-  const xpi=path.join(__dirname,`../dist/hover-focus-${manifest.version}.xpi?download=1`);
+  const xpi=path.join(__dirname,`../dist/hover-focus-${manifest.version}.xpi`);
   if(fs.existsSync(xpi)) assert.equal(update.update_hash,'sha256:'+crypto.createHash('sha256').update(fs.readFileSync(xpi)).digest('hex'));
 });
