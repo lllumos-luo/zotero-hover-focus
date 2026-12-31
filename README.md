@@ -17,7 +17,7 @@
 
 ## Install
 
-This is an **early preview**, targeting Zotero 10 desktop. Download [`hover-focus-0.3.2.xpi`](https://github.com/lllumos-luo/zotero-hover-focus/releases/download/v0.3.2/hover-focus-0.3.2.xpi) from the [Releases page](https://github.com/lllumos-luo/zotero-hover-focus/releases). In Zotero, choose **Tools → Plugins → gear menu → Install Plugin From File**, then select the XPI.
+This is an **early preview**, targeting Zotero 10 desktop. Download [`hover-focus-0.3.2.xpi`](https://github.com/lllumos-luo/zotero-hover-focus/releases/download/v0.3.2/hover-focus-0.3.2.xpi?download=1) from the [Releases page](https://github.com/lllumos-luo/zotero-hover-focus/releases). In Zotero, choose **Tools → Plugins → gear menu → Install Plugin From File**, then select the XPI.
 
 ## Quick start
 

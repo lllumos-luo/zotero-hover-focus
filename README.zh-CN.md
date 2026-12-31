@@ -17,7 +17,7 @@ A Zotero PDF reader plugin for hover-based sentence and line focus, with adjusta
 
 ## 安装
 
-当前为 **早期试用版**，面向 Zotero 10 桌面端。从 [Releases 页面](https://github.com/lllumos-luo/zotero-hover-focus/releases) 下载 [`hover-focus-0.3.2.xpi`](https://github.com/lllumos-luo/zotero-hover-focus/releases/download/v0.3.2/hover-focus-0.3.2.xpi)。在 Zotero 中选择 **工具 → 插件 → 齿轮 → 从文件安装插件**。
+当前为 **早期试用版**，面向 Zotero 10 桌面端。从 [Releases 页面](https://github.com/lllumos-luo/zotero-hover-focus/releases) 下载 [`hover-focus-0.3.2.xpi`](https://github.com/lllumos-luo/zotero-hover-focus/releases/download/v0.3.2/hover-focus-0.3.2.xpi?download=1)。在 Zotero 中选择 **工具 → 插件 → 齿轮 → 从文件安装插件**。
 
 ## 快速使用
 

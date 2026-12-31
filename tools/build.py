@@ -38,7 +38,7 @@ repository = manifest.get('homepage_url', '').rstrip('/')
 if repository.startswith('https://github.com/'):
     updates = {'addons': {settings['id']: {'updates': [{
         'version': manifest['version'],
-        'update_link': f"{repository}/releases/download/v{manifest['version']}/{artifact.name}",
+        'update_link': f"{repository}/releases/download/v{manifest['version']}/{artifact.name}?download=1",
         'update_hash': 'sha256:' + digest,
         'applications': {'zotero': {
             'strict_min_version': settings['strict_min_version'],
