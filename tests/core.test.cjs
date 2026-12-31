@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const core = require('../core.js');
+const core = require('../src/core.js');
 
 function charsFor(lines, x = 20, y = 750) {
   const chars = [];

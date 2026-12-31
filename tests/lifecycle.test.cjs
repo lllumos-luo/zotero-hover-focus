@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const core = require('../core.js');
+const core = require('../src/core.js');
 
 // A deliberately small reader/DOM double. It verifies our integration contract,
 // not real Zotero or AI4Paper compatibility.
@@ -56,9 +56,9 @@ function fixture() {
   const reader={_internalReader:{_primaryView:view,_annotationManager:{_annotations:saved}},_iframeWindow:{document:outer,alert:message=>{throw new Error(message);}}};
   const prefs=new Map(), errors=[];
   const context=vm.createContext({Intl,console,Components:{utils:{waiveXrays:x=>x,cloneInto:x=>x}},Zotero:{locale:'zh-CN',Prefs:{get:k=>prefs.get(k),set:(k,v)=>prefs.set(k,v)},logError:e=>errors.push(e)}});
-  vm.runInContext(fs.readFileSync(require.resolve('../locales.js'),'utf8'),context);
-  vm.runInContext(fs.readFileSync(require.resolve('../ui.js'),'utf8'),context);
-  vm.runInContext(fs.readFileSync(require.resolve('../bootstrap.js'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(require.resolve('../src/locales.js'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(require.resolve('../src/ui.js'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(require.resolve('../src/bootstrap.js'),'utf8'),context);
   context.core=core; context.reader=reader;
   vm.runInContext('hfCore=core; hfStrings=HoverFocusLocales; hfPanelUI=HoverFocusUI; hfStopped=false; hfStart(reader)',context);
   return {doc,win,view,reader,page,eventBus,errors,context,resolvePage,saved,prefs,textTarget,
@@ -170,6 +170,45 @@ test('toolbar is placed in the middle tools group when it is present',()=>{
   assert.equal(center.children.length,1);assert.equal(center.children[0].children[0].children[0].tag,'svg');f.stop();
 });
 test('both languages have the same complete set of strings',()=>{
-  const strings=require('../locales.js');assert.deepEqual(Object.keys(strings.zh).sort(),Object.keys(strings.en).sort());
+  const strings=require('../src/locales.js');assert.deepEqual(Object.keys(strings.zh).sort(),Object.keys(strings.en).sort());
   for(const group of Object.values(strings))for(const value of Object.values(group))assert.ok(typeof value==='string'&&value.length);
+});
+
+function toolbarFixture() {
+  const f=fixture();
+  f.context.doc=f.doc;
+  vm.runInContext('hfAttach(reader,doc,node=>doc.body.append(node))',f.context);
+  f.button=f.doc.body.children[0].children[0];
+  f.panel=()=>f.doc.getElementById('hover-focus-settings');
+  return f;
+}
+test('secondary press opens without contextmenu and late events cannot close or toggle',()=>{
+  const f=toolbarFixture(), e=clickEvent(f,{button:2,target:f.button});
+  f.button.emit('pointerdown',e);
+  const first=f.panel();
+  assert.ok(first && e.prevented);
+  f.button.emit('contextmenu',e);
+  f.button.emit('click',e);
+  assert.equal(f.panel(),first);
+  assert.match(f.button.title,/已开启/);
+  f.doc.emit('keydown',{key:'Escape',stopPropagation(){}});
+  assert.equal(f.panel(),undefined);
+  f.stop();
+});
+test('Ctrl+click and keyboard settings work even when focus is off',()=>{
+  const f=toolbarFixture();
+  f.button.emit('click',clickEvent(f));
+  for(const [type,extra] of [['click',{ctrlKey:true}],['keydown',{key:'F10',shiftKey:true}],['keydown',{key:'ContextMenu'}]]){
+    f.button.emit(type,clickEvent(f,extra));
+    assert.ok(f.panel());
+    assert.match(f.button.title,/已关闭/);
+    f.panel().hfClose();
+  }
+});
+test('settings suppress hover until dismissed',async()=>{
+  const f=toolbarFixture();
+  f.resolvePage();
+  f.button.emit('pointerdown',clickEvent(f,{button:2}));
+  f.move();await f.timers();assert.ok(!f.overlay());
+  f.panel().hfClose();f.move();await f.timers();assert.ok(f.overlay());f.stop();
 });

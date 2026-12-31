@@ -4,8 +4,9 @@ import hashlib
 import json
 import zipfile
 
-root = Path(__file__).resolve().parent
-manifest = json.loads((root / 'manifest.json').read_text())
+root = Path(__file__).resolve().parents[1]
+src = root / "src"
+manifest = json.loads((src / 'manifest.json').read_text())
 settings = manifest['applications']['zotero']
 # Zotero's ExtensionData.parseManifest requires all three even for local builds.
 for key in ['id', 'update_url', 'strict_max_version']:
@@ -13,16 +14,20 @@ for key in ['id', 'update_url', 'strict_max_version']:
         raise ValueError(f'Missing required Zotero installation field: {key}')
 if not settings['update_url'].startswith('https:'):
     raise ValueError('Zotero requires secure update metadata to keep the add-on enabled')
-files = ['manifest.json', 'bootstrap.js', 'core.js', 'locales.js', 'ui.js', 'LICENSE', *set(manifest['icons'].values())]
+files = ['manifest.json', 'bootstrap.js', 'core.js', 'locales.js', 'ui.js', 'LICENSE', *sorted(set(manifest["icons"].values()))]
 for name in files:
-    if not (root / name).is_file():
+    if not ((root if name == 'LICENSE' else src) / name).is_file():
         raise FileNotFoundError(name)
 out = root / 'dist'
 out.mkdir(exist_ok=True)
 artifact = out / f'hover-focus-{manifest["version"]}.xpi'
 with zipfile.ZipFile(artifact, 'w', zipfile.ZIP_DEFLATED) as archive:
     for name in files:
-        archive.write(root / name, name)
+        source = root if name == 'LICENSE' else src
+        info = zipfile.ZipInfo(name)
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, (source / name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 with zipfile.ZipFile(artifact) as archive:
     assert archive.testzip() is None
     assert set(archive.namelist()) == set(files)

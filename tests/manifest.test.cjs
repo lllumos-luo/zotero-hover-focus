@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const manifest = require('../manifest.json');
+const manifest = require('../src/manifest.json');
 
 test('Zotero mandatory installation metadata is present, including update_url', () => {
   const settings = manifest.applications.zotero;
@@ -24,7 +24,7 @@ test('release update endpoint uses the maintainer repository over HTTPS', () => 
 
 test('all declared icons are packaged source assets with requested label and blue', () => {
   for (const file of Object.values(manifest.icons)) {
-    const svg = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    const svg = fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8');
     assert.match(svg, /#002FA7/);
     assert.match(svg, />Hover<|>Hover Focus</);
     assert.match(svg, />Focus<|>Hover Focus</);
@@ -33,7 +33,8 @@ test('all declared icons are packaged source assets with requested label and blu
 
 // Execute the actual mandatory-field guard from the installed Zotero 10.0.7
 // parser when available. This is narrower than a complete live installation.
-const parserPath = path.join(__dirname, '../../work/zotero-hover-inspect/Extension.sys.mjs');
+const inspectDir = process.env.ZOTERO_INSPECT_DIR || path.join(__dirname, '../../work/zotero-hover-inspect');
+const parserPath = path.join(inspectDir, 'Extension.sys.mjs');
 test('installed Zotero parser guard rejects old manifest and accepts new metadata', {skip:!fs.existsSync(parserPath)}, () => {
   const source = fs.readFileSync(parserPath,'utf8');
   const start = source.indexOf('if (this.type == "extension") {', source.indexOf('async parseManifest()'));
@@ -50,7 +51,7 @@ test('installed Zotero parser guard rejects old manifest and accepts new metadat
   assert.deepEqual(validate(manifest), []);
 });
 
-const dbPath=path.join(__dirname,'../../work/zotero-hover-inspect/XPIDatabase.sys.mjs');
+const dbPath=path.join(inspectDir,'XPIDatabase.sys.mjs');
 test('installed Zotero update security getter accepts this endpoint and rejects data URLs', {skip:!fs.existsSync(dbPath)}, () => {
   const source=fs.readFileSync(dbPath,'utf8');
   const getter=source.match(/get providesUpdatesSecurely\(\) \{([\s\S]*?)\n  \}/);

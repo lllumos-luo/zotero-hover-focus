@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Hover Focus",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Hover to focus on sentences or lines, with adjustable dimming, optional double-click annotations, and Chinese/English controls.",
   "icons": {
     "48": "icon.svg",

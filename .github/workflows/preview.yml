@@ -1,0 +1,22 @@
+name: Publish Hover Focus v0.3.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml']
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 tools/build.py
+          git diff --exit-code -- updates.json
+          node --test tests/*.test.cjs
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.3.2 dist/hover-focus-0.3.2.xpi --target "$GITHUB_SHA" --prerelease --title 'Hover Focus v0.3.2 — Early Preview' --notes-file CHANGELOG.md

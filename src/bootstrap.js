@@ -141,7 +141,7 @@ async function hfFocus(s, pageEl, x, y, token) {
     }
     if (s.current?.sentence === sentence && s.current.pageIndex === pageIndex && s.overlay) return;
     s.current = { pageIndex, sentence }; hfPaint(s);
-  } catch (e) { if (hfAlive(s)) { hfClear(s); hfError(e); } }
+  } catch (e) { if (hfAlive(s) && token === s.token) { hfClear(s); hfError(e); } }
 }
 
 function hfCandidateAt(s, event) {
@@ -191,7 +191,7 @@ function hfStart(reader) {
   hfListen(s, v.doc, "pointermove", e => {
     hfCancel(s);
     if (s.markCandidate && e.buttons && Math.hypot(e.clientX-s.markCandidate.x,e.clientY-s.markCandidate.y)>6) s.markCandidate=null;
-    if (e.buttons || hfBusy(s)) { hfClear(s); return; }
+    if (e.buttons || HF_UI.get(reader)?.panel || hfBusy(s)) { hfClear(s); return; }
     const page = e.target?.closest?.(".page");
     const surface = e.target?.closest?.(".textLayer, .canvasWrapper, canvas, .page");
     const interactive = e.target?.closest?.("a,button,input,textarea,[contenteditable=true],[role=dialog],.popup,.annotation");
@@ -264,7 +264,8 @@ function hfSettings(reader, doc, refresh = false) {
   if (!ui) return;
   const old=ui.panel;
   const scrollTop=old?.el.querySelector?.(".hf-content")?.scrollTop || 0;
-  if (old) { old.close(); if (!refresh) return; }
+  if (old && !refresh) return;
+  old?.close();
   const session=HF_SESSIONS.get(reader);
   if (session) hfSuspend(session);
   let panel;
@@ -320,12 +321,27 @@ function hfAttach(reader, doc, append) {
     text.style.cssText="fill:#fff !important;font-family:Arial,Helvetica,sans-serif;font-size:94px;font-weight:700;";icon.append(text);
   }
   toggle.append(icon);
+  // Secondary press works even if the host consumes contextmenu.
+  // Opening is idempotent across pointerdown, contextmenu and modified clicks.
+  const showSettings = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    hfSettings(reader, doc);
+  };
+  toggle.addEventListener("pointerdown", e => {
+    if (e.button === 2) showSettings(e);
+  }, true);
+  toggle.addEventListener("contextmenu", showSettings, true);
+  toggle.addEventListener("keydown", e => {
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) showSettings(e);
+  });
   toggle.addEventListener("click", e => {
+    if (e.button !== 0) return;
     if (e.altKey || e.ctrlKey || e.metaKey) { hfSettings(reader,doc);return; }
     if (HF_SESSIONS.has(reader)) hfStop(reader);
     else if (!hfStart(reader)) reader._iframeWindow.alert(hfT("unavailable"));
   });
-  toggle.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();hfSettings(reader,doc);});
+
   root.append(toggle);
   const ui={root,toggle,doc,panel:null};HF_UI.set(reader,ui);
   if(!hfPlace(ui)) append(root);

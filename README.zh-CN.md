@@ -17,7 +17,7 @@ A Zotero PDF reader plugin for hover-based sentence and line focus, with adjusta
 
 ## 安装
 
-当前为 **早期试用版**，面向 Zotero 10 桌面端。从 [Releases 页面](https://github.com/lllumos-luo/zotero-hover-focus/releases) 下载 [`hover-focus-0.3.1.xpi`](https://github.com/lllumos-luo/zotero-hover-focus/releases/download/v0.3.1/hover-focus-0.3.1.xpi)。在 Zotero 中选择 **工具 → 插件 → 齿轮 → 从文件安装插件**。
+当前为 **早期试用版**，面向 Zotero 10 桌面端。从 [Releases 页面](https://github.com/lllumos-luo/zotero-hover-focus/releases) 下载 [`hover-focus-0.3.2.xpi`](https://github.com/lllumos-luo/zotero-hover-focus/releases/download/v0.3.2/hover-focus-0.3.2.xpi)。在 Zotero 中选择 **工具 → 插件 → 齿轮 → 从文件安装插件**。
 
 ## 快速使用
 
@@ -27,7 +27,7 @@ A Zotero PDF reader plugin for hover-based sentence and line focus, with adjusta
 | --- | --- |
 | 单击工具栏蓝色 Hover Focus 图标 | 开启／关闭聚焦；悬停图标查看状态 |
 | 鼠标停在正文上 | 等待设定时间后聚焦当前句或行 |
-| 右键图标 | 打开设置；Option／Control／Command 加单击也可打开 |
+| 右键图标 | 打开设置；Ctrl + 左键单击或 Mac 上的 Option + 单击也可打开 |
 | 选择“整句／整行” | 更改聚焦范围 |
 | 调整背景暗度、底色强度 | 自定义视觉效果，两项均可调至 0 |
 | 双击已经聚焦的文字 | 启用此功能时，保存原生 Zotero 批注 |
@@ -58,16 +58,16 @@ A Zotero PDF reader plugin for hover-based sentence and line focus, with adjusta
 
 ```sh
 node --test tests/*.test.cjs
-node --check bootstrap.js
-node --check ui.js
-python3 build.py
+node --check src/bootstrap.js
+node --check src/ui.js
+python3 tools/build.py
 ```
 
-安装包输出到 `dist/`。测试包含模拟阅读器检查，不等同于 Zotero 实机测试；依赖本机 Zotero 源码的两项检查在源码不可用时会跳过。打开 `preview.html` 或 `preview.html?lang=en` 可预览实际面板渲染代码。
+安装包输出到 `dist/`。测试包含模拟阅读器检查，不等同于 Zotero 实机测试；依赖本机 Zotero 源码的两项检查在源码不可用时会跳过。打开 `tools/preview.html` 或 `tools/preview.html?lang=en` 可预览实际面板渲染代码。
 
 ## 更新
 
-更新配置位于本仓库的 [`updates.json`](updates.json)。上传更新清单并发布对应安装包后，Zotero 可通过该地址检查更新。以后发布新版时，运行 `python3 build.py` 会生成版本号、下载地址及 SHA-256 匹配的更新清单，需要与新版本同步上传。使用早期占位更新地址的旧版用户，需要先手动安装一次 v0.3.1 或之后的版本。阅读功能不会上传文献正文。
+更新配置位于本仓库的 [`updates.json`](updates.json)。上传更新清单并发布对应安装包后，Zotero 可通过该地址检查更新。以后发布新版时，运行 `python3 tools/build.py` 会生成版本号、下载地址及 SHA-256 匹配的更新清单，需要与新版本同步上传。使用早期占位更新地址的旧版用户，需要先手动安装一次 v0.3.1 或之后的版本。阅读功能不会上传文献正文。
 
 ## 维护
 
@@ -76,3 +76,7 @@ python3 build.py
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)。
+
+[工程结构与实机检查](docs/ARCHITECTURE.md) · [更新记录](CHANGELOG.md)
+
+运行 `python3 tools/release.py` 可一次完成本地检查与打包。
